@@ -41,3 +41,6 @@ Find the detailed briefing, evaluation criteria, and mock-ups on Notion:
 ---
 
 Good luck with the challenge!
+
+https://github.com/chuss424/bundle-backend/pull/1 - Cart Extension
+https://github.com/chuss424/bundle-backend/pull/2 - UI Checkout

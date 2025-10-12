@@ -1,0 +1,164 @@
+{%-assign product_bundle = all_products[block.settings.bundle_product] %}
+{% if product_bundle != blank %}
+  {%- if product_bundle.handle != product.handle -%}
+    <div class="">
+        <h2>{{ block.settings.bundle_block_heading }}</h2>
+
+        {% assign section_id = section.id | append: block.id %}
+
+        <product-info id="MainProduct-{{ section_id }}" data-section="{{ section.id }}" data-product-id="{{ product_bundle.id }}" data-update-url="false" data-url="{{ product_bundle.url }}">
+            <div class="product product_bundle">
+                <div class="bundle_product_slider">
+                    {% assign variant_images = product_bundle.images | where: 'attached_to_variant?', true | map: 'src' %}
+                    {%- liquid
+                        assign single_media_visible = true
+                        assign media_count = product_bundle.media.size
+                        if variant_images.size > 0
+                            assign media_count = media_count | minus: variant_images.size | plus: 1
+                        endif
+                    -%}
+
+                    <media-gallery id="MediaGallery-{{ section.id }}" role="region" aria-label="{{ 'products.product.media.gallery_viewer' | t }}" data-desktop-layout="thumbnail_slider">
+
+                        <div id="GalleryStatus-{{ section.id }}" class="visually-hidden" role="status"></div>
+                        <slider-component id="GalleryViewer-{{ section.id }}" class="slider-mobile-gutter">
+                            <ul id="Slider-Gallery-{{ section.id }}" class="product__media-list contains-media grid grid--peek list-unstyled slider slider--everywhere" role="list">
+                                {%- if product_bundle.selected_or_first_available_variant.featured_media != null -%}
+                                    {%- assign featured_media = product_bundle.selected_or_first_available_variant.featured_media -%}
+                                    <li id="Slide-{{ section.id }}-{{ featured_media.id }}" class="product__media-item grid__item slider__slide is-active{% if single_media_visible %} product__media-item--single{% endif %}{% if featured_media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+                                        data-media-id="{{ section.id }}-{{ featured_media.id }}"
+                                    >
+                                        {%- assign media_position = 1 -%}
+                                        {% render 'product-thumbnail_bundle', media: featured_media, media_count: media_count, position: media_position, desktop_layout: 'thumbnail_slider', mobile_layout: section.settings.mobile_thumbnails, loop: section.settings.enable_video_looping, modal_id: section.id, xr_button: true, media_width: media_width, media_fit: section.settings.media_fit, constrain_to_viewport: section.settings.constrain_to_viewport, lazy_load: true, no_modal: false %}
+                                    </li>
+                                {%- endif -%}
+                                {%- for media in product_bundle.media -%}
+                                    {% if media_position >= limit or media_position >= 1 and section.settings.hide_variants and variant_images contains media.src %}
+                                        {% continue %}
+                                    {% endif %}
+
+                                    {%- unless media.id == product_bundle.selected_or_first_available_variant.featured_media.id -%}
+                                        <li id="Slide-{{ section.id }}-{{ media.id }}" class="product__media-item grid__item slider__slide{% if single_media_visible %} product__media-item--single{% endif %}{% if product.selected_or_first_available_variant.featured_media == nil and forloop.index == 1 %} is-active{% endif %}{% if media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+                                            data-media-id="{{ section.id }}-{{ media.id }}"
+                                        >
+                                            {% assign media_position = media_position | default: 0 | plus: 1 %}
+                                            {% render 'product-thumbnail_bundle', media: media, media_count: media_count, position: media_position, desktop_layout: 'thumbnail_slider', mobile_layout: section.settings.mobile_thumbnails, loop: section.settings.enable_video_looping, modal_id: section.id, xr_button: true, media_width: media_width, media_fit: section.settings.media_fit, constrain_to_viewport: section.settings.constrain_to_viewport, lazy_load: lazy_load, no_modal: false
+                                            %}
+                                        </li>
+                                    {%- endunless -%}
+                                {%- endfor -%}
+                            </ul>
+                            <div class="slider-buttons quick-add-hidden">
+                                <button type="button" class="slider-button slider-button--prev" name="previous" aria-label="{{ 'general.slider.previous_slide' | t }}">
+                                    <span class="svg-wrapper">
+                                    {{- 'icon-caret.svg' | inline_asset_content -}}
+                                    </span>
+                                </button>
+                                <div class="slider-counter caption" style="display: none !important;">
+                                    <span class="slider-counter--current">1</span>
+                                    <span aria-hidden="true"> / </span>
+                                    <span class="visually-hidden">{{ 'general.slider.of' | t }}</span>
+                                    <span class="slider-counter--total">{{ media_count }}</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="slider-button slider-button--next"
+                                    name="next"
+                                    aria-label="{{ 'general.slider.next_slide' | t }}"
+                                >
+                                    <span class="svg-wrapper">
+                                    {{- 'icon-caret.svg' | inline_asset_content -}}
+                                    </span>
+                                </button>
+                            </div>
+                        </slider-component>
+                    </media-gallery>
+                </div>
+
+                <div class="">
+                    <a class="bundle_product_title" href="{{ product_bundle.url }}"><h4>{{ product_bundle.title }}</h4></a>
+                    {% render 'price', product: product_bundle %}
+                    {%- assign product_form_id = 'product-form-' | append: section.id | append: '-' | append: product_bundle.id -%}
+                    {%- for block_bundle in section.blocks -%}
+                      {% case block_bundle.type %}
+                        {%- when 'variant_picker' -%}
+                          {%- render 'product-variant-picker', product: product_bundle, block: block_bundle, product_form_id: product_form_id  -%}
+                        {% when 'buy_buttons' %}
+                                {%- render 'buy-buttons_bundle', block: block_bundle, product: product_bundle, product_form_id: product_form_id, section_id: section.id, show_pickup_availability: false -%}
+                      {% endcase %}
+                    {%- endfor -%}     
+                </div>
+
+            </div>
+            
+        </product-info>
+    </div>
+    {%- endif -%}
+{% endif %}
+<style>
+  .product--stacked .product__media-item {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .product.product_bundle {
+      display: flex;
+      align-items: flex-start;
+  }
+
+  .bundle_product_slider {
+      margin-right: 15px;
+      width: 100%;
+      max-width: 150px;
+  }
+
+  .bundle_product_slider .slider-buttons.quick-add-hidden {
+      position: absolute;
+      width: 100%;
+      top: 0;
+      bottom: 0;
+  }
+
+  .bundle_product_slider .slider-buttons {
+      justify-content: space-between;
+  }
+
+  .bundle_product_slider .slider-button {
+      background: #FFF !important;
+      width: 24px !important;
+      height: 24px !important;
+      border: 1px solid #646464;
+  }
+</style>
+<script>
+async function addBundleToCart(){
+  let variantInputs = document.querySelectorAll('.product-variant-id');
+  let items = [];
+  let bundleId = new Date().getTime();
+
+  variantInputs.forEach(input => {
+      let variantId = input.value.trim();
+      if (variantId) {
+        items.push({
+          id: variantId,
+          quantity: 1,
+          properties: {
+            _bundleId: bundleId
+          }
+        });
+      }
+  });
+
+  let response = await fetch('/cart/add.js', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ items })
+    });
+
+    var data = await response.json();
+    window.location.href = '/cart';
+}
+</script>

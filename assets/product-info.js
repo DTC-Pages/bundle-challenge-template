@@ -63,6 +63,9 @@ if (!customElements.get('product-info')) {
       handleOptionValueChange({ data: { event, target, selectedOptionValues } }) {
         if (!this.contains(event.target)) return;
 
+        // validate if the event was triggered from this product-info element
+        if(target.closest('product-info') !== this) return;
+
         this.resetProductFormState();
 
         const productUrl = target.dataset.productUrl || this.pendingRequestUrl || this.dataset.url;
@@ -126,6 +129,7 @@ if (!customElements.get('product-info')) {
           })
           .then(() => {
             // set focus to last clicked option value
+            console.log(`#${targetId}`);
             document.querySelector(`#${targetId}`)?.focus();
           })
           .catch((error) => {
@@ -212,9 +216,21 @@ if (!customElements.get('product-info')) {
       }
 
       updateVariantInputs(variantId) {
-        this.querySelectorAll(
-          `#product-form-${this.dataset.section}, #product-form-installment-${this.dataset.section}`
-        ).forEach((productForm) => {
+        console.log(`#product-form-installment-${this.dataset.section}`)
+        let forms = Array.from(this.querySelectorAll(`#product-form-installment-${this.dataset.section}`))
+        const bundleForm = document.querySelector('product-form-bundle');
+        if (forms.length === 0) {
+            forms.push(bundleForm)
+        }
+        else
+        {
+          forms.push(this.productForm)
+          forms.push(bundleForm)
+        }
+        console.log(forms)
+
+        forms.forEach((productForm) => {
+          console.log(productForm)
           const input = productForm.querySelector('input[name="id"]');
           input.value = variantId ?? '';
           input.dispatchEvent(new Event('change', { bubbles: true }));
